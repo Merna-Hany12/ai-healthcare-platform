@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+<a href="{% url 'prediction:doctor_create' %}" class="topbar-btn primary">+ Add Doctor</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body no-pad">
+    {% if doctors %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Name</th><th>Specialty</th>
+            <th>Department</th><th>Email</th>
+            <th>Appointments</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for doc in doctors %}
+          <tr>
+            <td class="text-muted">{{ forloop.counter }}</td>
+            <td class="td-primary">{{ doc.name }}</td>
+            <td>
+              <span style="background:var(--accent-dim);color:var(--accent);padding:3px 8px;border-radius:4px;font-size:12px;font-weight:600;">
+                {{ doc.specialty }}
+              </span>
+            </td>
+            <td>{{ doc.department.name }}</td>
+            <td style="color:var(--text-muted);font-size:13px;">{{ doc.email }}</td>
+            <td><span class="badge badge-scheduled">{{ doc.appt_count }}</span></td>
+            <td>
+              <div class="action-group">
+                <a href="{% url 'prediction:doctor_update' doc.pk %}" class="btn-icon edit">✏️</a>
+                <a href="{% url 'prediction:doctor_delete' doc.pk %}" class="btn-icon delete">🗑️</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">👨‍⚕️</div>
+      <div class="empty-title">No doctors found</div>
+      <div class="empty-sub">{% if q %}Try a different search term{% else %}Add your first doctor{% endif %}</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

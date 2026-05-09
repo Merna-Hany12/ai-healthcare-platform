@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+<a href="{% url 'prediction:patient_create' %}" class="topbar-btn primary">+ Register Patient</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body no-pad">
+    {% if patients %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Name</th><th>Date of Birth</th>
+            <th>Phone</th><th>Appointments</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for patient in patients %}
+          <tr>
+            <td class="text-muted">{{ forloop.counter }}</td>
+            <td class="td-primary">{{ patient.name }}</td>
+            <td>{{ patient.date_of_birth|date:"M d, Y" }}</td>
+            <td style="color:var(--text-muted);">{{ patient.phone }}</td>
+            <td><span class="badge badge-scheduled">{{ patient.appt_count }}</span></td>
+            <td>
+              <div class="action-group">
+                <a href="{% url 'prediction:patient_update' patient.pk %}" class="btn-icon edit">✏️</a>
+                <a href="{% url 'prediction:patient_delete' patient.pk %}" class="btn-icon delete">🗑️</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🧑‍🤝‍🧑</div>
+      <div class="empty-title">No patients found</div>
+      <div class="empty-sub">{% if q %}Try a different search term{% else %}Register your first patient{% endif %}</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

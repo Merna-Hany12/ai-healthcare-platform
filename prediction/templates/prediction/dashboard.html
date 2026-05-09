@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block topbar_actions %}
+<a href="{% url 'prediction:appointment_create' %}" class="topbar-btn primary">
+  + New Appointment
+</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── KPI Stats Grid ────────────────────────────────────────── -->
+<div class="stats-grid">
+
+  <div class="stat-card teal">
+    <div class="stat-icon teal">🏢</div>
+    <div class="stat-value">{{ stats.total_departments }}</div>
+    <div class="stat-label">Departments</div>
+    <div class="stat-meta">🔗 Active units</div>
+  </div>
+
+  <div class="stat-card blue">
+    <div class="stat-icon blue">👨‍⚕️</div>
+    <div class="stat-value">{{ stats.total_doctors }}</div>
+    <div class="stat-label">Doctors</div>
+    <div class="stat-meta">🩺 On staff</div>
+  </div>
+
+  <div class="stat-card green">
+    <div class="stat-icon green">🧑‍🤝‍🧑</div>
+    <div class="stat-value">{{ stats.total_patients }}</div>
+    <div class="stat-label">Patients</div>
+    <div class="stat-meta">📋 Registered</div>
+  </div>
+
+  <div class="stat-card orange">
+    <div class="stat-icon orange">📅</div>
+    <div class="stat-value">{{ stats.total_appointments }}</div>
+    <div class="stat-label">Appointments</div>
+    <div class="stat-meta">
+      <span style="color:var(--info)">{{ stats.scheduled }} scheduled</span>
+    </div>
+  </div>
+
+  <div class="stat-card purple">
+    <div class="stat-icon purple">🤖</div>
+    <div class="stat-value">{{ stats.ai_predictions }}</div>
+    <div class="stat-label">AI Predictions</div>
+    <div class="stat-meta">
+      <span style="color:var(--success)">{{ stats.ai_success }} successful</span>
+    </div>
+  </div>
+
+  <div class="stat-card teal">
+    <div class="stat-icon teal">🎯</div>
+    <div class="stat-value">{{ stats.avg_confidence|floatformat:0 }}%</div>
+    <div class="stat-label">Avg Confidence</div>
+    <div class="stat-meta">⚡ {{ stats.avg_latency|floatformat:0 }}ms avg latency</div>
+  </div>
+
+</div>
+
+<!-- ── Appointment Status Row ────────────────────────────────── -->
+<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px;">
+
+  <div class="stat-card blue" style="padding:18px 22px; display:flex; align-items:center; gap:16px;">
+    <div style="font-size:28px; line-height:1;">📅</div>
+    <div style="flex:1;">
+      <div class="stat-value" style="font-size:26px; margin-bottom:2px;">{{ stats.scheduled }}</div>
+      <div class="stat-label">Scheduled</div>
+    </div>
+    <span class="badge badge-scheduled" style="margin-left:auto; animation:pulse-dot 2s infinite;">LIVE</span>
+  </div>
+
+  <div class="stat-card green" style="padding:18px 22px; display:flex; align-items:center; gap:16px;">
+    <div style="font-size:28px; line-height:1;">✅</div>
+    <div style="flex:1;">
+      <div class="stat-value" style="font-size:26px; margin-bottom:2px;">{{ stats.completed }}</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    {% if stats.total_appointments %}
+    <div style="width:50px; height:4px; background:var(--bg-raised); border-radius:999px; overflow:hidden;">
+      <div style="height:100%; background:var(--success); border-radius:999px;"></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="stat-card red" style="padding:18px 22px; display:flex; align-items:center; gap:16px;">
+    <div style="font-size:28px; line-height:1;">❌</div>
+    <div style="flex:1;">
+      <div class="stat-value" style="font-size:26px; margin-bottom:2px;">{{ stats.canceled }}</div>
+      <div class="stat-label">Canceled</div>
+    </div>
+    {% if stats.total_appointments %}
+    <div style="width:50px; height:4px; background:var(--bg-raised); border-radius:999px; overflow:hidden;">
+      <div style="height:100%; background:var(--danger); border-radius:999px;"></div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- ── Main Grid ─────────────────────────────────────────────── -->
+<div class="dash-grid">
+
+  <!-- Recent Appointments full width -->
+  <div class="card full">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="icon">📅</span>
+        Recent Appointments
+        <span style="font-size:11px; font-family:'DM Sans',sans-serif; font-weight:700; background:var(--accent-dim); color:var(--accent); border:1px solid var(--border-glow); padding:2px 8px; border-radius:20px; margin-left:4px; vertical-align:middle;">
+          {{ recent_appointments|length }}
+        </span>
+      </div>
+      <a href="{% url 'prediction:appointment_list' %}" class="btn btn-secondary btn-sm">View All →</a>
+    </div>
+    <div class="card-body no-pad">
+      {% if recent_appointments %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Date & Time</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for appt in recent_appointments %}
+            <tr>
+              <td class="text-muted" style="font-size:12px;">{{ forloop.counter }}</td>
+              <td>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <div style="width:32px; height:32px; border-radius:50%; background:var(--accent-dim); border:1px solid var(--border-glow); color:var(--accent); font-size:13px; font-weight:700; font-family:'Syne',sans-serif; display:flex; align-items:center; justify-content:center; flex-shrink:0; text-transform:uppercase;">
+                    {{ appt.patient.name|first }}
+                  </div>
+                  <span class="td-primary">{{ appt.patient.name }}</span>
+                </div>
+              </td>
+              <td style="font-size:13px; color:var(--text-secondary);">
+                Dr. {{ appt.doctor.name }}
+              </td>
+              <td style="white-space:nowrap;">
+                <span style="font-size:13px; color:var(--text-primary);">{{ appt.date_time|date:"M d, Y" }}</span><br>
+                <small style="color:var(--text-muted); font-size:11px;">{{ appt.date_time|time:"H:i" }}</small>
+              </td>
+              <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--text-secondary);">
+                {{ appt.reason|truncatechars:40 }}
+              </td>
+              <td>
+                <span class="badge badge-{{ appt.status|lower }}">{{ appt.get_status_display }}</span>
+              </td>
+              <td>
+                <div class="action-group">
+                  <a href="{% url 'prediction:appointment_update' appt.pk %}" class="btn-icon edit" title="Edit">✏️</a>
+                  <a href="{% url 'prediction:appointment_delete' appt.pk %}" class="btn-icon delete" title="Delete">🗑️</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📅</div>
+        <div class="empty-title">No appointments yet</div>
+        <div class="empty-sub">Schedule the first appointment to get started</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Department Overview -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><span class="icon">🏢</span> Departments</div>
+      <a href="{% url 'prediction:department_list' %}" class="btn btn-secondary btn-sm">Manage →</a>
+    </div>
+    <div class="card-body no-pad">
+      {% if dept_stats %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Doctors</th>
+              <th>Appointments</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for dept in dept_stats %}
+            <tr>
+              <td>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <div style="width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 6px var(--accent); flex-shrink:0;"></div>
+                  <span class="td-primary">{{ dept.name }}</span>
+                </div>
+              </td>
+              <td><span class="badge badge-scheduled">{{ dept.doctor_count }}</span></td>
+              <td><span class="badge badge-completed">{{ dept.appointment_count }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🏢</div>
+        <div class="empty-title">No departments yet</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Recent AI Predictions -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><span class="icon">🤖</span> Recent AI Predictions</div>
+      <a href="{% url 'prediction:prediction_list' %}" class="btn btn-secondary btn-sm">View All →</a>
+    </div>
+    <div class="card-body no-pad">
+      {% if recent_predictions %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Confidence</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pred in recent_predictions %}
+            <tr>
+              <td>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <div style="width:32px; height:32px; border-radius:50%; background:var(--bg-raised); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;">🤖</div>
+                  <div>
+                    <div class="td-primary" style="font-size:13px;">{{ pred.appointment.patient.name }}</div>
+                    <div style="font-size:11px; color:var(--text-muted); font-family:monospace;">{{ pred.model_version }}</div>
+                  </div>
+                </div>
+              </td>
+              <td style="min-width:110px;">
+                {% with score=pred.confidence_score %}
+                <div class="confidence-bar">
+                  <div class="confidence-track">
+                    <div class="confidence-fill"></div>
+                  </div>
+                  <span class="confidence-pct">{{ score }}%</span>
+                </div>
+                {% endwith %}
+              </td>
+              <td>
+                <span class="badge badge-{{ pred.status|lower }}">{{ pred.get_status_display }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🤖</div>
+        <div class="empty-title">No predictions yet</div>
+        <div class="empty-sub">Predictions appear after appointments</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

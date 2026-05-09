@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+<form method="get" style="display:flex; gap:10px; align-items:center;">
+  <select name="status" class="filter-select" onchange="this.form.submit()">
+    <option value="">All Statuses</option>
+    {% for value, label in status_choices %}
+    <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+</form>
+<a href="{% url 'prediction:appointment_create' %}" class="topbar-btn primary">+ Schedule</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body no-pad">
+    {% if appointments %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Patient</th><th>Doctor</th>
+            <th>Date & Time</th><th>Reason</th>
+            <th>Document</th>
+            <th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in appointments %}
+          <tr>
+            <td class="text-muted">{{ forloop.counter }}</td>
+            <td class="td-primary">{{ appt.patient.name }}</td>
+            <td>{{ appt.doctor.name }}</td>
+            <td style="white-space:nowrap;">
+              {{ appt.date_time|date:"M d, Y" }}<br>
+              <small style="color:var(--text-muted)">{{ appt.date_time|time:"H:i" }}</small>
+            </td>
+            <td style="max-width:200px;">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;">
+                {{ appt.reason|truncatechars:50 }}
+              </span>
+            </td>
+            <td>
+              {% if appt.medical_document %}
+                <a href="{{ appt.medical_document.url }}" target="_blank" class="btn-icon edit" title="View document">🖼️</a>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge badge-{{ appt.status|lower }}">{{ appt.get_status_display }}</span>
+            </td>
+            <td>
+              <div class="action-group">
+                <a href="{% url 'prediction:appointment_update' appt.pk %}" class="btn-icon edit">✏️</a>
+                <a href="{% url 'prediction:appointment_delete' appt.pk %}" class="btn-icon delete">🗑️</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📅</div>
+      <div class="empty-title">No appointments found</div>
+      <div class="empty-sub">Schedule a new appointment to get started</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

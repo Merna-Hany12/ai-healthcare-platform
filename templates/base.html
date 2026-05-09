@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ page_title }} — MediCore{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="app-shell">
+
+  {% if user.is_authenticated %}
+
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-brand">
+      <div class="brand-icon">🏥</div>
+      <div class="brand-text">
+        <span class="brand-name">MediCore</span>
+        <span class="brand-sub">Hospital Suite</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+
+      <a href="{% url 'prediction:dashboard' %}"
+         class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <span class="nav-icon">📊</span>
+        Dashboard
+      </a>
+
+      <div class="nav-section-label">Management</div>
+
+      <a href="{% url 'prediction:department_list' %}"
+         class="nav-item {% if 'department' in request.resolver_match.url_name %}active{% endif %}">
+        <span class="nav-icon">🏢</span>
+        Departments
+      </a>
+
+      <a href="{% url 'prediction:doctor_list' %}"
+         class="nav-item {% if 'doctor' in request.resolver_match.url_name %}active{% endif %}">
+        <span class="nav-icon">👨‍⚕️</span>
+        Doctors
+      </a>
+
+      <a href="{% url 'prediction:patient_list' %}"
+         class="nav-item {% if 'patient' in request.resolver_match.url_name %}active{% endif %}">
+        <span class="nav-icon">🧑‍🤝‍🧑</span>
+        Patients
+      </a>
+
+      <a href="{% url 'prediction:appointment_list' %}"
+         class="nav-item {% if 'appointment' in request.resolver_match.url_name %}active{% endif %}">
+        <span class="nav-icon">📅</span>
+        Appointments
+      </a>
+
+      <div class="nav-section-label">AI System</div>
+
+      <a href="{% url 'prediction:prediction_list' %}"
+         class="nav-item {% if 'prediction' in request.resolver_match.url_name %}active{% endif %}">
+        <span class="nav-icon">🤖</span>
+        AI Predictions
+      </a>
+
+      <div class="nav-section-label">System</div>
+
+      <a href="/admin/" class="nav-item" target="_blank">
+        <span class="nav-icon">⚙️</span>
+        Django Admin
+        <span class="nav-badge">↗</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="system-status">
+        <div class="status-dot"></div>
+        <span class="status-text">All Systems Operational</span>
+      </div>
+      <a href="{% url 'logout' %}" class="nav-item" style="margin-top: 8px;">
+        <span class="nav-icon">🚪</span>
+        Logout
+      </a>
+    </div>
+
+  </aside>
+
+  <div class="main">
+
+    <header class="topbar">
+      <h1 class="topbar-title">{{ page_title }}</h1>
+      <div class="topbar-actions">
+        {% block topbar_actions %}{% endblock %}
+      </div>
+    </header>
+
+    <!-- Flash Messages -->
+    {% if messages %}
+    <div class="messages-container" id="messages">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}" id="msg-{{ forloop.counter }}">
+        {% if message.tags == 'success' %}✅{% elif message.tags == 'warning' %}⚠️{% elif message.tags == 'error' %}❌{% else %}ℹ️{% endif %}
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Page Content -->
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+
+  </div>
+
+  {% else %}
+
+  {# Unauthenticated users are redirected by login_required, but render a safe fallback just in case #}
+  <div class="main" style="width: 100%;">
+    <main class="content">
+      {% block content_unauth %}{% endblock %}
+    </main>
+  </div>
+
+  {% endif %}
+
+</div>
+
+<script>
+  // Auto-dismiss messages
+  setTimeout(() => {
+    document.querySelectorAll('.alert').forEach(el => {
+      el.style.transition = 'opacity 0.4s, transform 0.4s';
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(20px)';
+      setTimeout(() => el.remove(), 400);
+    });
+  }, 3500);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

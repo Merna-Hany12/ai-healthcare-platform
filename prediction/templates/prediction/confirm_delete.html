@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+<a href="{% url cancel_url %}" class="topbar-btn">← Back</a>
+{% endblock %}
+
+{% block content %}
+<div class="delete-card">
+  <div class="card">
+    <div class="card-body" style="text-align:center; padding: 48px 32px;">
+
+      <div class="delete-icon-wrap">⚠️</div>
+
+      <h2 class="delete-title">Confirm Deletion</h2>
+      <p class="delete-subtitle">
+        You are about to permanently delete this record.<br>
+        This action <strong>cannot be undone</strong>.
+      </p>
+
+      <div class="delete-obj-name">{{ object }}</div>
+
+      <form method="post">
+        {% csrf_token %}
+        <div style="display:flex; gap:12px; justify-content:center;">
+          <a href="{% url cancel_url %}" class="btn btn-secondary">← Keep It</a>
+          <button type="submit" class="btn btn-danger">🗑️ Yes, Delete</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

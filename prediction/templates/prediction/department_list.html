@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+<a href="{% url 'prediction:department_create' %}" class="topbar-btn primary">+ Add Department</a>
+{% endblock %}
+
+{% block content %}
+{% if departments %}
+<div class="dept-grid">
+  {% for dept in departments %}
+  <div class="dept-card">
+    <div class="dept-name">{{ dept.name }}</div>
+    <div class="dept-desc">{{ dept.description }}</div>
+    <div class="dept-meta">
+      <span class="dept-count">👨‍⚕️ {{ dept.doctor_count }} doctor{{ dept.doctor_count|pluralize }}</span>
+      <div class="action-group">
+        <a href="{% url 'prediction:department_update' dept.pk %}" class="btn-icon edit" title="Edit">✏️</a>
+        <a href="{% url 'prediction:department_delete' dept.pk %}" class="btn-icon delete" title="Delete">🗑️</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body">
+    <div class="empty-state">
+      <div class="empty-icon">🏢</div>
+      <div class="empty-title">No Departments Yet</div>
+      <div class="empty-sub">Create your first department to get started</div>
+      <br>
+      <a href="{% url 'prediction:department_create' %}" class="btn btn-primary">+ Add Department</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

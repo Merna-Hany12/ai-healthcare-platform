@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block topbar_actions %}
+<a href="{% url 'prediction:prediction_create' %}" class="topbar-btn primary">+ New Prediction</a>
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+  <div class="card-body no-pad">
+    {% if predictions %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Appointment</th>
+            <th>Diagnosis</th>
+            <th>Confidence</th>
+            <th>Model</th>
+            <th>Latency</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pred in predictions %}
+          <tr>
+
+            <td class="text-muted">{{ forloop.counter }}</td>
+
+            <td style="font-size:13px;">
+              <strong style="color:var(--text-primary)">{{ pred.appointment.patient.name }}</strong><br>
+              <span style="color:var(--text-muted)">→ Dr. {{ pred.appointment.doctor.name }}</span>
+            </td>
+
+            <td class="td-primary">
+              <div class="ai-diagnosis-card">
+                <div class="ai-header">🤖 AI Assessment</div>
+                <div class="ai-body">{{ pred.predicted_diagnosis|safe }}</div>
+                <div class="ai-footer">⚠️ Not a medical diagnosis — consult a doctor</div>
+              </div>
+            </td>
+
+            {% with score=pred.confidence_score %}
+            <td style="min-width:140px;">
+              <div class="confidence-bar">
+                <div class="confidence-track">
+                  <div class="confidence-fill"></div>
+                </div>
+                <span class="confidence-pct">{{ score }}%</span>
+              </div>
+            </td>
+            {% endwith %}
+
+            <td>
+              <span class="model-badge">{{ pred.model_version }}</span>
+            </td>
+
+            <td>
+              <span class="latency-badge">
+                {% if pred.latency_ms %}{{ pred.latency_ms }} ms{% else %}—{% endif %}
+              </span>
+            </td>
+
+            <td>
+              <span class="badge badge-{{ pred.status|lower }}">{{ pred.get_status_display }}</span>
+            </td>
+
+            <td>
+              <div class="action-group">
+                <a href="{% url 'prediction:prediction_update' pred.pk %}" class="btn-icon edit">✏️</a>
+                <a href="{% url 'prediction:prediction_delete' pred.pk %}" class="btn-icon delete">🗑️</a>
+              </div>
+            </td>
+
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🤖</div>
+      <div class="empty-title">No AI Predictions Yet</div>
+      <div class="empty-sub">Predictions will appear here once generated</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
